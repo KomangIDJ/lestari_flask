@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} | Variance Report{% endblock %}
+
+{% block content %}
+<section class="report-hero">
+  <p class="eyebrow">MySQL report</p>
+  <h1>Variance between work allocation and work completion</h1>
+  <p class="lead">
+    This page compares totals from <strong>workallocation</strong> and <strong>workcompletion</strong>
+    using the work order reference stored in <code>workallocation.sw</code> and
+    <code>workcompletion.work_allocation</code>.
+  </p>
+</section>
+
+{% if error %}
+<section class="error-banner">
+  <strong>Database connection issue</strong>
+  <p>{{ error }}</p>
+</section>
+{% endif %}
+
+<section class="stats-grid">
+  <article class="stat-card">
+    <span class="stat-label">Work refs</span>
+    <strong class="stat-value">{{ totals.work_refs }}</strong>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Allocation records</span>
+    <strong class="stat-value">{{ allocation_count }}</strong>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Completion records</span>
+    <strong class="stat-value">{{ completion_count }}</strong>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Qty variance</span>
+    <strong class="stat-value">{{ totals.qty_variance }}</strong>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Weight variance</span>
+    <strong class="stat-value">{{ '%.2f'|format(totals.weight_variance) }}</strong>
+  </article>
+</section>
+
+<section class="table-card">
+  <div class="table-head">
+    <h2>Variance summary</h2>
+    <p>Completion minus allocation, grouped by work reference.</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Work ref</th>
+          <th>Allocated qty</th>
+          <th>Completed qty</th>
+          <th>Qty variance</th>
+          <th>Allocated weight</th>
+          <th>Completed weight</th>
+          <th>Weight variance</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in report_rows %}
+        <tr>
+          <td>
+            <div class="cell-stack">
+              <strong>{{ row.work_ref }}</strong>
+              <span>{{ row.allocations|length }} allocation(s), {{ row.completions|length }} completion(s)</span>
+            </div>
+          </td>
+          <td>{{ row.allocated_qty }}</td>
+          <td>{{ row.completed_qty }}</td>
+          <td class="{{ 'is-positive' if row.qty_variance > 0 else 'is-negative' if row.qty_variance < 0 else '' }}">{{ row.qty_variance }}</td>
+          <td>{{ '%.2f'|format(row.allocated_weight) }}</td>
+          <td>{{ '%.2f'|format(row.completed_weight) }}</td>
+          <td class="{{ 'is-positive' if row.weight_variance > 0 else 'is-negative' if row.weight_variance < 0 else '' }}">{{ '%.2f'|format(row.weight_variance) }}</td>
+          <td>
+            <span class="status-badge {{ 'status-ok' if row.status == 'Balanced' else 'status-warn' }}">
+              {{ row.status }}
+            </span>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="empty-state">No matching work allocation or completion records were found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

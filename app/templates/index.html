@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} | Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Flask + Jinja2 starter</p>
+  <h1>Build fast, structured Flask apps with a clean foundation.</h1>
+  <p class="lead">
+    This boilerplate gives you an app factory, blueprint-based routing, environment-based config,
+    and a tidy template structure ready for real features.
+  </p>
+  <div class="actions">
+    <a class="button button-primary" href="{{ url_for('main.variance_report') }}">Open variance report</a>
+    <a class="button button-secondary" href="{{ url_for('main.health') }}">Check route</a>
+  </div>
+</section>
+{% endblock %}
+
